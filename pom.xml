@@ -174,9 +174,19 @@
                 </executions>
             </plugin>
             <plugin>
+                <!--
+                    Signing is only meaningful for an actual release to Sonatype, and it needs a
+                    real GPG secret key. Bound to the verify phase with no guard, it used to fail
+                    any plain `mvn verify` (what a scanner or CI run without a GPG key does) with
+                    "no secret key" before jacoco/checkstyle/pmd/spotbugs ever got their reports.
+                    Skipped by default here; a real release passes -Dgpg.skip=false explicitly.
+                -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
                 <version>3.2.7</version>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
                 <executions>
                     <execution>
                         <id>sign-artifacts</id>
